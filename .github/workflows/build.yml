@@ -1,0 +1,19 @@
+name: build-dex
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o angle-texture-module.zip
+          JAR=$(ls -d $ANDROID_HOME/platforms/android-*/android.jar | sort -V | tail -1)
+          D8=$(ls -d $ANDROID_HOME/build-tools/*/d8 | sort -V | tail -1)
+          mkdir out dex
+          javac --release 8 -encoding utf-8 -cp $JAR -d out com/zjx/angle/*.java
+          $D8 --release --min-api 24 --lib $JAR --output dex $(find out -name '*.class')
+          mv dex/classes.dex classes6.dex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: classes6
+          path: classes6.dex
